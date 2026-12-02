@@ -20,17 +20,17 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.excepti
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.BpRoleConfiguration;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.ExtIntegrationOutboundConfiguration;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.RegulationFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import org.camunda.bpm.model.bpmn.Bpmn;
 import org.camunda.bpm.model.bpmn.instance.BaseElement;
 import org.camunda.bpm.model.bpmn.instance.Process;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -40,7 +40,7 @@ import static com.epam.digital.data.platform.registry.regulation.validation.cli.
 
 public final class BpmnUtil {
 
-  private static final ObjectMapper yamlMapper = new YAMLMapper();
+  private static final YAMLMapper yamlMapper = new YAMLMapper();
 
   private BpmnUtil() {
   }
@@ -75,6 +75,7 @@ public final class BpmnUtil {
         .filter(File::exists)
         .map(file -> readConfiguration(file, ExtIntegrationOutboundConfiguration.class))
         .map(ExtIntegrationOutboundConfiguration::getExternalSystems)
+        .filter(Objects::nonNull)
         .flatMap(m -> m.entrySet().stream())
         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
@@ -82,7 +83,7 @@ public final class BpmnUtil {
   private static <T> T readConfiguration(File file, Class<T> clazz) {
     try {
       return yamlMapper.readValue(file, clazz);
-    } catch (IOException e) {
+    } catch (JacksonException e) {
       throw new FileProcessingException(String.format("A failure occurred while processing file %s", file.getName()), file, e);
     }
   }

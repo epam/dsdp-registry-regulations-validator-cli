@@ -42,7 +42,7 @@ class BpmnFileGroupUniqueProcessIdValidatorTest {
         ValidationContext.of(RegulationFileType.BPMN));
 
     assertThat(errors, is(not(empty())));
-    assertThat(errors.iterator().next().getErrorMessage(), is("[Process_id] Process_id не унікальний"));
+    assertThat(errors.iterator().next().getErrorMessage(), is("[Process_id] Process_id is not unique"));
   }
 
   private File getFileFromClasspath(String filePath) {

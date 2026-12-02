@@ -28,8 +28,8 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.service.OpenShiftService;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.util.TestUtils;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.utils.FileChecksumGenerator;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.PrintStream;

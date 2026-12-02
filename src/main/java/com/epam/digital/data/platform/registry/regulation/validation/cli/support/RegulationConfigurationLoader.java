@@ -17,20 +17,20 @@
 package com.epam.digital.data.platform.registry.regulation.validation.cli.support;
 
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.RegulationConfiguration;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.io.File;
 import java.io.IOException;
 
 public class RegulationConfigurationLoader {
 
-  private final ObjectMapper objectMapper;
+  private final YAMLMapper yamlMapper;
 
-  public RegulationConfigurationLoader(ObjectMapper objectMapper) {
-    this.objectMapper = objectMapper;
+  public RegulationConfigurationLoader(YAMLMapper yamlMapper) {
+    this.yamlMapper = yamlMapper;
   }
 
   public <T extends RegulationConfiguration> T load(File regulationFile, Class<T> configurationClass) throws IOException {
-    var config = objectMapper.readValue(regulationFile, configurationClass);
+    var config = yamlMapper.readValue(regulationFile, configurationClass);
     config.setRegulationFile(regulationFile);
     return config;
   }

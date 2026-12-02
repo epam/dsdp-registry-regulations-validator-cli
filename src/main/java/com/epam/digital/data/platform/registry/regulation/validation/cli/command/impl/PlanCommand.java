@@ -21,9 +21,9 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.command
 import com.epam.digital.data.platform.registry.regulation.validation.cli.command.CommandParameters;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.service.OpenShiftService;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.utils.FileChecksumGenerator;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import java.io.IOException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -63,7 +63,7 @@ public class PlanCommand implements Command {
       } else {
         convertedChecksumFromSecret = new HashMap<>();
       }
-    } catch (IOException e) {
+    } catch (JacksonException e) {
       throw new IllegalArgumentException("Unable to convert object to map", e);
     }
     Map<String, String> inputFilesChecksum;

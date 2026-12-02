@@ -58,7 +58,7 @@ public class BpmnFileValidator implements RegulationValidator<File> {
   private static final String PROCESS_NAME_REGULAR_EXPRESSION = "^[A-Za-zА-Яа-яєЄЁёІіЇїҐґ0-9\\-_',.' ]{3,100}$";
   private static final String PROCESS_ID_REGULAR_EXPRESSION = "^[a-zA-Z][a-zA-Z0-9_-]{1,48}[a-zA-Z]$";
   private static final Map<String, List<Class<?>>> juelFunctions = Map.of(
-      "completer", List.of(Task.class),
+      "completer", List.of(Task.class, StartEvent.class),
       "message_payload", List.of(ModelElementInstance.class),
       "sign_submission", List.of(Task.class, StartEvent.class),
       "submission", List.of(Task.class, StartEvent.class));

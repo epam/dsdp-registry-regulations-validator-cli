@@ -28,7 +28,7 @@ import org.camunda.bpm.model.bpmn.instance.Process;
 
 public class BpmnFileGroupUniqueProcessIdValidator implements RegulationValidator<Collection<File>> {
 
-  private static final String DUPLICATED_PROCESS_ID_ERROR_MSG_FORMAT = "[%s] Process_id не унікальний";
+  private static final String DUPLICATED_PROCESS_ID_ERROR_MSG_FORMAT = "[%s] Process_id is not unique";
 
   @Override
   public Set<ValidationError> validate(Collection<File> bpmnFiles, ValidationContext context) {

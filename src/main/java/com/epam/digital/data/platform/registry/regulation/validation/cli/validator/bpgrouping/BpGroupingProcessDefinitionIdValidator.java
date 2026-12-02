@@ -22,11 +22,11 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.validat
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.bpmn.util.BpmnUtil;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.io.File;
-import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -34,9 +34,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.camunda.bpm.model.bpmn.Bpmn;
-import org.camunda.bpm.model.bpmn.instance.BaseElement;
-import org.camunda.bpm.model.bpmn.instance.Process;
 
 public class BpGroupingProcessDefinitionIdValidator implements
     RegulationValidator<RegulationFiles> {
@@ -44,10 +41,10 @@ public class BpGroupingProcessDefinitionIdValidator implements
   private static final String DUPLICATES_ERROR_MSG_FORMAT = "Duplicated process definition ids found: %s";
   private static final String NOT_EXIST_ERROR_MSG_FORMAT = "Processes with definition ids not exist: %s";
 
-  private final ObjectMapper yamlObjectMapper;
+  private final YAMLMapper yamlJsonMapper;
 
-  public BpGroupingProcessDefinitionIdValidator(ObjectMapper yamlObjectMapper) {
-    this.yamlObjectMapper = yamlObjectMapper;
+  public BpGroupingProcessDefinitionIdValidator(YAMLMapper yamlJsonMapper) {
+    this.yamlJsonMapper = yamlJsonMapper;
   }
 
   @Override
@@ -55,7 +52,7 @@ public class BpGroupingProcessDefinitionIdValidator implements
     Set<ValidationError> errors = Sets.newHashSet();
     for (File file : regulationFiles.getBpGroupingFiles()) {
       try {
-        var bpGroup = yamlObjectMapper.readValue(file, BpGroupingConfiguration.class);
+        var bpGroup = yamlJsonMapper.readValue(file, BpGroupingConfiguration.class);
         var groupsProcessDefinitionIds = bpGroup.getGroups()
             .stream()
             .map(group -> Optional.ofNullable(group.getProcessDefinitions()).orElse(Lists.newArrayList()))
@@ -67,7 +64,7 @@ public class BpGroupingProcessDefinitionIdValidator implements
             validateProcessDefinitionExistence(ungroupedProcessDefinitionIds, file, regulationFiles, context));
         errors.addAll(
             validateProcessDefinitionUnique(ungroupedProcessDefinitionIds, file, context));
-      } catch (IOException e) {
+      } catch (JacksonException e) {
         errors.add(
             ValidationError.of(context.getRegulationFileType(), file, "File processing failure", e));
       }

@@ -7,7 +7,7 @@
       "minLength": 1
     }
   },
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "title"
   ]

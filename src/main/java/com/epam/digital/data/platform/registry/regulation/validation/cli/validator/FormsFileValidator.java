@@ -18,11 +18,11 @@ package com.epam.digital.data.platform.registry.regulation.validation.cli.valida
 
 import com.epam.digital.data.platform.registry.regulation.validation.cli.DuplicateDto;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.json.JsonSchemaFileValidator;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.core.io.ResourceLoader;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -31,11 +31,11 @@ import java.util.stream.Collectors;
 public class FormsFileValidator implements RegulationValidator<File> {
 
   private JsonSchemaFileValidator jsonSchemaFileValidator;
-  private final ObjectMapper fileObjectMapper;
+  private final JsonMapper fileJsonMapper;
 
-  public FormsFileValidator(String jsonSchemaLocation, ResourceLoader resourceLoader, ObjectMapper fileObjectMapper) {
-    jsonSchemaFileValidator = new JsonSchemaFileValidator(jsonSchemaLocation, resourceLoader, fileObjectMapper);
-    this.fileObjectMapper = fileObjectMapper;
+  public FormsFileValidator(String jsonSchemaLocation, ResourceLoader resourceLoader, JsonMapper fileJsonMapper) {
+    jsonSchemaFileValidator = new JsonSchemaFileValidator(jsonSchemaLocation, resourceLoader, fileJsonMapper);
+    this.fileJsonMapper = fileJsonMapper;
   }
 
   @Override
@@ -48,11 +48,11 @@ public class FormsFileValidator implements RegulationValidator<File> {
 
   private Set<ValidationError> validateDuplications(File regulationFile, ValidationContext validationContext) {
     try {
-      DuplicateDto duplicateDto = fileObjectMapper.readValue(regulationFile, DuplicateDto.class);
+      DuplicateDto duplicateDto = fileJsonMapper.readValue(regulationFile, DuplicateDto.class);
       return duplicateDto.getMessages()
               .stream().map(one -> ValidationError.of(validationContext.getRegulationFileType(), regulationFile, one))
               .collect(Collectors.toSet());
-    } catch (IOException ex) {
+    } catch (JacksonException ex) {
       return Collections.singleton(
               ValidationError.of(validationContext.getRegulationFileType(), regulationFile, "File processing failure", ex)
       );

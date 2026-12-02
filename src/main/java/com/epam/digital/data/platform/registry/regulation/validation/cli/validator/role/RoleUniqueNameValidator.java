@@ -27,17 +27,17 @@ import java.util.stream.StreamSupport;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 public class RoleUniqueNameValidator implements RegulationValidator<File> {
 
     private static final String DUPLICATED_ROLE_NAME_ERROR_MSG_FORMAT = "Duplicated role names found: %s";
     public static final String FILE_PROCESSING_ERROR_MSG = "File processing failure";
-    private final ObjectMapper yamlObjectMapper;
+    private final YAMLMapper yamlJsonMapper;
 
-    public RoleUniqueNameValidator(ObjectMapper yamlObjectMapper) {
-        this.yamlObjectMapper = yamlObjectMapper;
+    public RoleUniqueNameValidator(YAMLMapper yamlJsonMapper) {
+        this.yamlJsonMapper = yamlJsonMapper;
     }
 
     @Override
@@ -60,7 +60,7 @@ public class RoleUniqueNameValidator implements RegulationValidator<File> {
     }
 
     private List<String> getRoleNames(File file) throws IOException {
-        JsonNode jsonNode = yamlObjectMapper.readTree(file);
+        JsonNode jsonNode = yamlJsonMapper.readTree(file);
         return StreamSupport.stream(jsonNode.get("roles").spliterator(), false)
                 .map(jn -> jn.get("name")).filter(jn -> jn != null).map(jn -> jn.asText())
                 .collect(Collectors.toList());

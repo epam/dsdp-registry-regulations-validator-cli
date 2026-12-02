@@ -22,9 +22,9 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.bpmn.util.BpmnUtil;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class BpAuthToBpmnProcessExistenceValidator extends AbstractBpToBpmnProcessExistenceValidator {
 
-  private final ObjectMapper yamlObjectMapper;
+  private final YAMLMapper yamlJsonMapper;
 
   @Override
   public Set<ValidationError> validate(RegulationFiles regulationFiles, ValidationContext context) {
@@ -51,7 +51,7 @@ public class BpAuthToBpmnProcessExistenceValidator extends AbstractBpToBpmnProce
 
   @Override
   protected Set<String> getDefinitionsIdsFromBpFile(File bpFile) throws IOException {
-    return yamlObjectMapper.readValue(bpFile, BpAuthConfiguration.class)
+    return yamlJsonMapper.readValue(bpFile, BpAuthConfiguration.class)
             .getAuthorization()
             .getProcessDefinitions()
             .stream()

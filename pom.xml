@@ -8,7 +8,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.5</version>
+    <version>4.1.2</version>
     <relativePath/>
   </parent>
 
@@ -19,25 +19,21 @@
   <version>1.0.0-SNAPSHOT</version>
 
   <properties>
-    <java.version>17</java.version>
-    <spring-boot-maven-plugin.version>3.5.5</spring-boot-maven-plugin.version>
+    <java.version>21</java.version>
     <camunda.version>7.24.0</camunda.version>
     <ddm-starter-logger.version>1.0.0-SNAPSHOT</ddm-starter-logger.version>
-    <json-schema-validator.version>1.0.57</json-schema-validator.version>
-    <guava.version>33.0.0-jre</guava.version>
-    <commons-cli.version>1.4</commons-cli.version>
-    <commons-io.version>2.21.0</commons-io.version>
+    <liquibase-ddm-ext.version>1.0.0-SNAPSHOT</liquibase-ddm-ext.version>
+    <json-schema-validator.version>3.0.5</json-schema-validator.version>
+    <guava.version>33.8.0-jre</guava.version>
+    <commons-cli.version>1.11.0</commons-cli.version>
+    <commons-io.version>2.22.0</commons-io.version>
     <commons-validator.version>1.10.1</commons-validator.version>
-    <spring.cloud.version>2025.0.0</spring.cloud.version>
+    <spring-cloud.version>2025.1.4</spring-cloud.version>
     <rulebook.version>0.12</rulebook.version>
-    <liquibase.ext.version>1.0.0-SNAPSHOT</liquibase.ext.version>
-    <liquibase.version>4.9.1</liquibase.version>
-    <kubernetes-client-bom.version>7.5.2</kubernetes-client-bom.version>
-    <kubernetes-mock.version>7.2.0</kubernetes-mock.version>
-    <groovy-all.version>3.0.20</groovy-all.version>
-    <spring-security-rsa.version>1.1.3</spring-security-rsa.version>
-    <json-path.version>2.9.0</json-path.version>
-    <jsoup.version>1.15.3</jsoup.version>
+    <fabric8.version>7.9.0</fabric8.version>
+    <groovy-all.version>3.0.25</groovy-all.version>
+    <spring-security-rsa.version>1.1.5</spring-security-rsa.version>
+    <jsoup.version>1.23.2</jsoup.version>
     <start-class>com.epam.digital.data.platform.registry.regulation.validation.cli.RegistryRegulationCliApplication</start-class>
 
     <sonar.coverage.exclusions>
@@ -48,14 +44,36 @@
       **/com/epam/digital/data/platform/registry/regulation/validation/cli/validator/ValidationError.java,
       **/RegulationValidatorCliApplication.java
     </sonar.coverage.exclusions>
+
+    <!-- Explicit dependency versions: unmanaged libraries or newer security fixes. -->
+    <bouncycastle-bom.version>1.86.1</bouncycastle-bom.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bc-jdk18on-bom</artifactId>
+        <version>${bouncycastle-bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>${guava.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.fabric8</groupId>
+        <artifactId>kubernetes-client-bom</artifactId>
+        <version>${fabric8.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
-        <version>${spring.cloud.version}</version>
+        <version>${spring-cloud.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -67,26 +85,9 @@
         <type>pom</type>
       </dependency>
       <dependency>
-        <groupId>org.liquibase</groupId>
-        <artifactId>liquibase-core</artifactId>
-        <version>${liquibase.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>com.jayway.jsonpath</groupId>
-        <artifactId>json-path</artifactId>
-        <version>${json-path.version}</version>
-      </dependency>
-      <dependency>
         <groupId>org.springframework.security</groupId>
         <artifactId>spring-security-rsa</artifactId>
         <version>${spring-security-rsa.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>io.fabric8</groupId>
-        <artifactId>kubernetes-client-bom</artifactId>
-        <version>${kubernetes-client-bom.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -141,6 +142,11 @@
     </dependency>
 
     <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-web</artifactId>
+    </dependency>
+
+    <dependency>
       <groupId>commons-cli</groupId>
       <artifactId>commons-cli</artifactId>
       <version>${commons-cli.version}</version>
@@ -149,7 +155,6 @@
     <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>
-      <version>${guava.version}</version>
     </dependency>
 
     <dependency>
@@ -166,14 +171,15 @@
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
+      <scope>provided</scope>
     </dependency>
 
     <dependency>
-      <groupId>com.fasterxml.jackson.dataformat</groupId>
+      <groupId>tools.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-yaml</artifactId>
     </dependency>
     <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
+      <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
     </dependency>
 
@@ -199,22 +205,6 @@
     </dependency>
 
     <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-core</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-inline</artifactId>
-      <version>5.2.0</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-junit-jupiter</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
       <groupId>io.fabric8</groupId>
       <artifactId>kubernetes-server-mock</artifactId>
       <scope>test</scope>
@@ -224,12 +214,18 @@
       <groupId>com.deliveredtechnologies</groupId>
       <artifactId>rulebook-spring</artifactId>
       <version>${rulebook.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>com.google.guava</groupId>
+          <artifactId>guava</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
 
     <dependency>
       <groupId>com.epam.digital.data.platform</groupId>
       <artifactId>liquibase-ddm-ext</artifactId>
-      <version>${liquibase.ext.version}</version>
+      <version>${liquibase-ddm-ext.version}</version>
     </dependency>
     <dependency>
       <groupId>org.yaml</groupId>
@@ -247,6 +243,28 @@
       <artifactId>jsoup</artifactId>
       <version>${jsoup.version}</version>
     </dependency>
+
+    <!-- Declare existing transitive libraries directly so consumers inherit the security fixes. -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-annotations</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.dataformat</groupId>
+      <artifactId>jackson-dataformat-yaml</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+    </dependency>
   </dependencies>
 
   <build>
@@ -254,14 +272,13 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
-        <version>${spring-boot-maven-plugin.version}</version>
-      </plugin>
-      <plugin>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <groupId>org.apache.maven.plugins</groupId>
         <configuration>
-          <source>${java.version}</source>
-          <target>${java.version}</target>
+          <excludes>
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
         </configuration>
       </plugin>
       <plugin>
@@ -313,7 +330,6 @@
       <plugin>
         <groupId>org.cyclonedx</groupId>
         <artifactId>cyclonedx-maven-plugin</artifactId>
-        <version>2.7.10</version>
         <configuration>
           <outputName>bom-dt</outputName>
         </configuration>

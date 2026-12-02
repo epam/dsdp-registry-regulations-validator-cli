@@ -21,8 +21,8 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.command
 import com.epam.digital.data.platform.registry.regulation.validation.cli.command.CommandParameters;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.service.OpenShiftService;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.utils.FileChecksumGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
@@ -67,7 +67,7 @@ public class SaveCommand implements Command {
       log.info("Save files checksum to secret");
       openShiftService.saveBusinessOperationChecksumToSecret(parameters.getBusinessOperation(),
           encodedStringFilesChecksum);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new IllegalArgumentException("Unable to convert object to string", e);
     }
   }

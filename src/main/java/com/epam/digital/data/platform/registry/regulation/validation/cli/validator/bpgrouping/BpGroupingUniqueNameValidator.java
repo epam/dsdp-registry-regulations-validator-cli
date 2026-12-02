@@ -21,8 +21,8 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.B
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Sets;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.io.File;
 import java.io.IOException;
 import java.util.Collections;
@@ -34,10 +34,10 @@ public class BpGroupingUniqueNameValidator implements RegulationValidator<File> 
 
   private static final String DUPLICATES_ERROR_MSG_FORMAT = "Duplicated group names found: %s";
 
-  private final ObjectMapper yamlObjectMapper;
+  private final YAMLMapper yamlJsonMapper;
 
-  public BpGroupingUniqueNameValidator(ObjectMapper yamlObjectMapper) {
-    this.yamlObjectMapper = yamlObjectMapper;
+  public BpGroupingUniqueNameValidator(YAMLMapper yamlJsonMapper) {
+    this.yamlJsonMapper = yamlJsonMapper;
   }
 
   @Override
@@ -64,7 +64,7 @@ public class BpGroupingUniqueNameValidator implements RegulationValidator<File> 
   }
 
   protected List<String> getGroupNames(File bpGroupingFile) throws IOException {
-    return yamlObjectMapper.readValue(bpGroupingFile, BpGroupingConfiguration.class)
+    return yamlJsonMapper.readValue(bpGroupingFile, BpGroupingConfiguration.class)
         .getGroups()
         .stream()
         .map(Groups::getName)

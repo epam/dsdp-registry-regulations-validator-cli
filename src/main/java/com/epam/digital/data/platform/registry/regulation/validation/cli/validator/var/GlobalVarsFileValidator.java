@@ -19,8 +19,8 @@ package com.epam.digital.data.platform.registry.regulation.validation.cli.valida
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.RegulationFileType;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.json.JsonSchemaFileValidator;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import org.springframework.core.io.ResourceLoader;
 
 import java.io.File;
@@ -43,8 +43,8 @@ public class GlobalVarsFileValidator extends JsonSchemaFileValidator {
   public static final String SUPPORT_EMAIL = "supportEmail";
   public static final int EMAIL_DOMAIN_GROUP = 2;
 
-  public GlobalVarsFileValidator(String jsonSchemaLocation, ResourceLoader resourceLoader, ObjectMapper fileObjectMapper) {
-    super(jsonSchemaLocation, resourceLoader, fileObjectMapper);
+  public GlobalVarsFileValidator(String jsonSchemaLocation, ResourceLoader resourceLoader, YAMLMapper yamlMapper) {
+    super(jsonSchemaLocation, resourceLoader, yamlMapper);
   }
 
   @Override

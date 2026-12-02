@@ -21,7 +21,7 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -37,7 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ReportRoleExistenceValidator implements RegulationValidator<RegulationFiles> {
 
-  private final ObjectMapper yamlObjectMapper;
+  private final YAMLMapper yamlJsonMapper;
   private final String officerPermissionsFile;
   private final List<String> defaultRoles;
 
@@ -90,7 +90,7 @@ public class ReportRoleExistenceValidator implements RegulationValidator<Regulat
   }
 
   private Set<String> getExistingRolesInBpFile(File bpFile) throws IOException {
-    return yamlObjectMapper.readValue(bpFile, BpRoleConfiguration.class)
+    return yamlJsonMapper.readValue(bpFile, BpRoleConfiguration.class)
         .getRoles().stream().map(BpRoleConfiguration.Role::getName)
         .collect(Collectors.toSet());
   }

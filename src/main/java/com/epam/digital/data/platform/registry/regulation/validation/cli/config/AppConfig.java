@@ -27,9 +27,9 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.support
 import com.epam.digital.data.platform.registry.regulation.validation.cli.support.SystemExit;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidatorFactory;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import com.google.common.collect.Sets;
 import io.fabric8.kubernetes.client.Config;
 import io.fabric8.openshift.client.OpenShiftConfigBuilder;
@@ -61,9 +61,9 @@ public class AppConfig {
 
   @Bean
   public JsonMapper jsonMapper() {
-    var jsonMapper = new JsonMapper();
-    jsonMapper.enable(SerializationFeature.INDENT_OUTPUT);
-    return jsonMapper;
+    return JsonMapper.builder()
+        .enable(SerializationFeature.INDENT_OUTPUT)
+        .build();
   }
 
   @Bean
@@ -82,7 +82,7 @@ public class AppConfig {
   @Bean
   public RegulationValidatorFactory registryRegulationValidatorFactory(
       ResourceLoader resourceLoader, JsonMapper jsonMapper) {
-    return new RegulationValidatorFactory(resourceLoader, yamlObjectMapper(), jsonMapper,
+    return new RegulationValidatorFactory(resourceLoader, yamlJsonMapper(), jsonMapper,
         datafactorySettingsYamlRuleBook(), mainLiquibaseRuleBook());
   }
 
@@ -91,7 +91,7 @@ public class AppConfig {
     return new SystemExit(context);
   }
 
-  private YAMLMapper yamlObjectMapper() {
+  private YAMLMapper yamlJsonMapper() {
     return new YAMLMapper();
   }
 

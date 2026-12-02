@@ -21,9 +21,10 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
@@ -44,8 +45,8 @@ public class FormCardRoleExistenceValidator implements
 
   private static final String CARD_TYPE = "card";
 
-  private final ObjectMapper yamlObjectMapper;
-  private final ObjectMapper jsonObjectMapper;
+  private final YAMLMapper yamlObjectMapper;
+  private final JsonMapper jsonObjectMapper;
   private final List<String> defaultRoles;
 
   @Override

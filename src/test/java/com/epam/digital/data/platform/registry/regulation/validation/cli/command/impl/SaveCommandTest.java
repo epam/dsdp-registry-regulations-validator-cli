@@ -25,7 +25,7 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.service.OpenShiftService;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.util.TestUtils;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.utils.FileChecksumGenerator;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Collections;

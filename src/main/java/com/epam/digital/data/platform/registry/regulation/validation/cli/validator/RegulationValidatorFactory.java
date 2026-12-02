@@ -57,7 +57,6 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.validat
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.typed.BpAuthProcessUniquenessValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.typed.ExtIntegrationsInboundProcessUniquenessValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.var.GlobalVarsFileValidator;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -66,6 +65,8 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ResourceLoader;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 public class RegulationValidatorFactory {
 
@@ -93,15 +94,15 @@ public class RegulationValidatorFactory {
   private List<String> defaultRoles;
 
   private final ResourceLoader resourceLoader;
-  private final ObjectMapper yamlObjectMapper;
-  private final ObjectMapper jsonObjectMapper;
+  private final YAMLMapper yamlObjectMapper;
+  private final JsonMapper jsonObjectMapper;
   private final RuleBook<Set<ValidationError>> settingsYamlRuleBook;
   private final RuleBook<Set<ValidationError>> mainLiquibaseRuleBook;
 
   public RegulationValidatorFactory(
       ResourceLoader resourceLoader,
-      ObjectMapper yamlObjectMapper,
-      ObjectMapper jsonObjectMapper,
+      YAMLMapper yamlObjectMapper,
+      JsonMapper jsonObjectMapper,
       RuleBook<Set<ValidationError>> settingsYamlRuleBook,
       RuleBook<Set<ValidationError>> mainLiquibaseRuleBook) {
     this.resourceLoader = resourceLoader;
@@ -155,7 +156,7 @@ public class RegulationValidatorFactory {
   }
 
   private Map<RegulationFileType, RegulationValidator<RegulationFiles>> globalRegulationTypeValidators(
-      ObjectMapper yamlObjectMapper) {
+      YAMLMapper yamlObjectMapper) {
     return Map.of(
         RegulationFileType.BP_AUTH_TO_BPMN,
         newBpAuthToProcessDefinitionIdsValidator(yamlObjectMapper),
@@ -179,7 +180,7 @@ public class RegulationValidatorFactory {
   }
 
   private RegulationValidator<RegulationFiles> newBpAuthToProcessDefinitionIdsValidator(
-      ObjectMapper yamlObjectMapper) {
+      YAMLMapper yamlObjectMapper) {
     return decorateGlobalValidator(GlobalCompositeRegulationFilesValidator.builder()
         .validator(new BpAuthToBpmnProcessExistenceValidator(yamlObjectMapper))
         .build());
@@ -193,14 +194,14 @@ public class RegulationValidatorFactory {
   }
 
   private RegulationValidator<RegulationFiles> newExtInboundIntegrationToBpmnProcessDefinitionIdsValidator(
-      ObjectMapper yamlObjectMapper) {
+      YAMLMapper yamlObjectMapper) {
     return decorateGlobalValidator(GlobalCompositeRegulationFilesValidator.builder()
         .validator(new InboundIntegrationToBpmnProcessExistenceValidator(yamlObjectMapper))
         .build());
   }
 
   private RegulationValidator<RegulationFiles> newBpGroupingToBpmnProcessDefinitionIdsValidator(
-      ObjectMapper yamlObjectMapper) {
+      YAMLMapper yamlObjectMapper) {
     return decorateGlobalValidator(GlobalCompositeRegulationFilesValidator.builder()
         .validator(new BpGroupingProcessDefinitionIdValidator(yamlObjectMapper))
         .build());

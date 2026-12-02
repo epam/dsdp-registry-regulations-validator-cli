@@ -22,7 +22,9 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.E
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.RegulationFiles;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.util.TestUtils;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
-import java.io.FileNotFoundException;
+
+import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -39,10 +41,12 @@ import org.camunda.bpm.model.bpmn.instance.camunda.CamundaProperties;
 import org.camunda.bpm.model.bpmn.instance.camunda.CamundaProperty;
 import org.camunda.bpm.model.xml.instance.ModelElementInstance;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.util.CollectionUtils;
+import tools.jackson.core.exc.JacksonIOException;
 
 class BpmnFileInputsValidatorTest {
 
@@ -358,7 +362,34 @@ class BpmnFileInputsValidatorTest {
     Assertions.assertThatThrownBy(() -> new BpmnFileInputsValidator("nonExistedFile", defaultRoles))
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("During reading elementTemplates file occurred error.")
-        .hasCauseInstanceOf(FileNotFoundException.class);
+        .hasCauseInstanceOf(JacksonIOException.class);
+  }
+
+  @Test
+  void shouldPassNotificationTemplateValidationWithLocalizedSubdirectories(
+      @TempDir Path tempDir) {
+    var templatePath = Objects.requireNonNull(
+            getClass().getClassLoader().getResource("business-process-modeler-element-template.json"))
+        .getPath();
+    var defaultRoles = List.of("testRole");
+    var validator = new BpmnFileInputsValidator(templatePath, defaultRoles);
+
+    File inboxDir = new File(tempDir.toFile(), "inbox");
+    File templateDir = new File(inboxDir, "feature-inbox-template-payments");
+    Assertions.assertThat(new File(templateDir, "az").mkdirs()).isTrue();
+    Assertions.assertThat(new File(templateDir, "en").mkdirs()).isTrue();
+
+    File bpmnFile = TestUtils.getFile(
+        "registry-regulation/correct/juel-functions/notification-localized-template.bpmn");
+
+    RegulationFiles regulationFiles = RegulationFiles.builder()
+        .bpmnFiles(List.of(bpmnFile))
+        .inboxNotificationTemplateDirectory(List.of(inboxDir))
+        .build();
+
+    var errors = validator.validate(regulationFiles, ValidationContext.empty());
+
+    Assertions.assertThat(errors).isEmpty();
   }
 
   private static ElementTemplate.Property createEmptyProperty() {

@@ -33,8 +33,8 @@ import org.apache.commons.lang3.StringUtils;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.common.collect.Sets;
 
 public class ReportGroupUniqueNameValidator implements RegulationValidator<Collection<File>> {
@@ -47,10 +47,10 @@ public class ReportGroupUniqueNameValidator implements RegulationValidator<Colle
   public static final String REPORTS_FOLDER_NAME = "reports" + File.separator;
   public static final String QUERIES_FOLDER_NAME = File.separator + "queries" + File.separator;
 
-  private final ObjectMapper jsonObjectMapper;
+  private final JsonMapper jsonJsonMapper;
 
-  public ReportGroupUniqueNameValidator(ObjectMapper jsonObjectMapper) {
-    this.jsonObjectMapper = jsonObjectMapper;
+  public ReportGroupUniqueNameValidator(JsonMapper jsonJsonMapper) {
+    this.jsonJsonMapper = jsonJsonMapper;
   }
 
   @Override
@@ -143,7 +143,7 @@ public class ReportGroupUniqueNameValidator implements RegulationValidator<Colle
       Set<ValidationError> errors,
       ValidationContext context)
       throws IOException {
-    JsonNode dashboardNameNode = jsonObjectMapper.readTree(file).get("name");
+    JsonNode dashboardNameNode = jsonJsonMapper.readTree(file).get("name");
     if (dashboardNameNode != null && !dashboardNames.add(dashboardNameNode.asText())) {
       errors.add(
           toValidationError(
@@ -158,7 +158,7 @@ public class ReportGroupUniqueNameValidator implements RegulationValidator<Colle
   }
 
   private List<String> getQueriesNames(File reportQueryFile) throws IOException {
-    JsonNode jsonNode = jsonObjectMapper.readTree(reportQueryFile);
+    JsonNode jsonNode = jsonJsonMapper.readTree(reportQueryFile);
     return StreamSupport.stream(jsonNode.get("results").spliterator(), false)
         .map(jn -> jn.get("name"))
         .filter(Objects::nonNull)

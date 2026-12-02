@@ -30,7 +30,8 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.validat
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.bpmn.util.BpmnUtil;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import java.util.stream.Stream;
@@ -50,11 +51,11 @@ import org.camunda.bpm.model.bpmn.instance.camunda.CamundaOutputParameter;
 import org.camunda.bpm.model.bpmn.instance.camunda.CamundaProperties;
 import org.camunda.bpm.model.bpmn.instance.camunda.CamundaProperty;
 import org.camunda.bpm.model.xml.ModelParseException;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.util.CollectionUtils;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -65,6 +66,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.epam.digital.data.platform.registry.regulation.validation.cli.validator.mainliquibase.util.MainLiquibaseUtil.getAllChanges;
@@ -74,6 +76,7 @@ import static org.camunda.bpm.model.bpmn.impl.BpmnModelConstants.CAMUNDA_NS;
 @Slf4j
 public class BpmnFileInputsValidator implements RegulationValidator<RegulationFiles> {
 
+  private static final Pattern LOCALE_SUFFIX_PATTERN = Pattern.compile("-[a-z]{2}$");
   private static final Map<String, BiFunction<Activity, Property, Set<String>>> GET_VALUES_FOR_VALIDATION_FUNCTIONS = Map.of(
       "property", BpmnFileInputsValidator::getAttributeValuesFromActivity,
       "camunda:property", BpmnFileInputsValidator::getPropertyValueFromActivity,
@@ -83,13 +86,13 @@ public class BpmnFileInputsValidator implements RegulationValidator<RegulationFi
       "camunda:outputParameter", BpmnFileInputsValidator::getOutputParameterValueFromActivity
   );
 
-  private Set<String> tableNames;
-  private Set<String> compositeEntityNames;
-  private Set<String> partialUpdateEntityNames;
+  private Set<String> tableNames = Set.of();
+  private Set<String> compositeEntityNames = Set.of();
+  private Set<String> partialUpdateEntityNames = Set.of();
   private Map<String, ExternalSystem> externalSystems;
   private Set<String> externalSystemNames;
   private Set<String> externalSystemOperationNames;
-  private Set<String> searchConditionNames;
+  private Set<String> searchConditionNames = Set.of();
   private Set<String> existingFormFileNames;
 
   private final Map<String, Function<String, Boolean>> INPUT_VALIDATION_FUNCTIONS = Map.ofEntries(
@@ -117,15 +120,15 @@ public class BpmnFileInputsValidator implements RegulationValidator<RegulationFi
     this.defaultRoles = List.copyOf(Objects.requireNonNullElse(defaultRoles, List.of()));
     var jsonFile = new File(elementTemplatePath);
 
-    var objectMapper = new Jackson2ObjectMapperBuilder()
-        .failOnUnknownProperties(false)
+    var jsonMapper = JsonMapper.builder()
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
         .build();
 
     try {
-      elementTemplates = objectMapper.readValue(jsonFile, new ElementTemplateListTypeReference())
+      elementTemplates = jsonMapper.readValue(jsonFile, new ElementTemplateListTypeReference())
           .stream()
           .collect(Collectors.toMap(ElementTemplate::getId, Function.identity()));
-    } catch (IOException e) {
+    } catch (JacksonException e) {
       throw new IllegalStateException("During reading elementTemplates file occurred error.", e);
     }
   }
@@ -442,7 +445,9 @@ public class BpmnFileInputsValidator implements RegulationValidator<RegulationFi
 
   private Set<String> getExternalSystemOperationNames() {
     return externalSystems.values().stream()
-        .map(externalSystem -> externalSystem.getOperations().keySet())
+        .map(ExternalSystem::getOperations)
+        .filter(Objects::nonNull)
+        .map(java.util.Map::keySet)
         .flatMap(Set::stream)
         .collect(Collectors.toSet());
   }
@@ -467,7 +472,22 @@ public class BpmnFileInputsValidator implements RegulationValidator<RegulationFi
     return notificationDir.stream()
         .filter(File::isDirectory)
         .flatMap(dir -> Arrays.stream(Objects.requireNonNull(dir.listFiles(File::isDirectory))))
-        .map(File::getName)
+        .flatMap(templateDir -> {
+          Set<String> names = new HashSet<>();
+          var dirName = templateDir.getName();
+          names.add(dirName);
+          var normalizedName = LOCALE_SUFFIX_PATTERN.matcher(dirName).replaceFirst("");
+          if (!normalizedName.equals(dirName)) {
+            names.add(normalizedName);
+          }
+          File[] subDirs = templateDir.listFiles(File::isDirectory);
+          if (subDirs != null) {
+            for (File subDir : subDirs) {
+              names.add(subDir.getName());
+            }
+          }
+          return names.stream();
+        })
         .collect(Collectors.toSet());
   }
 

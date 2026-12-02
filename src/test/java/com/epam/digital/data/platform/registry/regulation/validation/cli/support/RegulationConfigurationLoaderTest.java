@@ -25,7 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.BpAuthConfiguration;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.ExtIntegrationInboundConfiguration;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.io.File;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
@@ -58,10 +60,14 @@ public class RegulationConfigurationLoaderTest {
 
   @Test
   public void shouldFailForUnknownConfiguration() {
-    var configurationLoader = new RegulationConfigurationLoader(new YAMLMapper());
+    var strictYamlMapper = YAMLMapper.builder()
+        .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build();
+
+    var configurationLoader = new RegulationConfigurationLoader(strictYamlMapper);
     var unknownFile = getFileFromClasspath("registry-regulation/correct/roles.yml");
 
-    assertThrows(IOException.class, () -> configurationLoader.load(unknownFile, ExtIntegrationInboundConfiguration.class));
+    assertThrows(JacksonException.class, () -> configurationLoader.load(unknownFile, ExtIntegrationInboundConfiguration.class));
   }
 
   private File getFileFromClasspath(String filePath) {

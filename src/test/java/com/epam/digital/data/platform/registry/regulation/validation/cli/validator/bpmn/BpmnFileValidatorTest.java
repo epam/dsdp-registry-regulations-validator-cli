@@ -52,6 +52,16 @@ public class BpmnFileValidatorTest {
   }
 
   @Test
+  public void shouldPassCompleterValidationOnStartEvent() {
+    var processFile = getFileFromClasspath(
+        "registry-regulation/correct/juel-functions/completer-on-start-event.bpmn");
+
+    var errors = this.validator.validate(processFile, ValidationContext.of(RegulationFileType.BPMN));
+
+    assertThat(errors, is(empty()));
+  }
+
+  @Test
   public void shouldFailProcessParsingDueToMissingProcessId() {
     var brokenProcessFile = getFileFromClasspath("registry-regulation/broken/process-broken.bpmn");
 

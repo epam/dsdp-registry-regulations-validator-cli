@@ -17,7 +17,7 @@
 package com.epam.digital.data.platform.registry.regulation.validation.cli.validator;
 
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.RegulationFileType;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.json.JsonMapper;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

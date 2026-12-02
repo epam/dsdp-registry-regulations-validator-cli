@@ -24,7 +24,6 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Sets;
 import java.io.File;
 import java.io.IOException;
@@ -42,15 +41,16 @@ import org.camunda.bpm.model.bpmn.instance.Process;
 import org.camunda.bpm.model.bpmn.instance.UserTask;
 import org.camunda.bpm.model.bpmn.instance.camunda.CamundaProperties;
 import org.camunda.bpm.model.xml.ModelParseException;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 @Slf4j
 public class CitizenSignTaskToBpAuthValidator implements RegulationValidator<RegulationFiles> {
 
-  private final ObjectMapper yamlObjectMapper;
+  private final YAMLMapper yamlObjectMapper;
   private final List<String> defaultRoles;
   private final Set<String> citizenRoles = Set.of("individual", "legal", "entrepreneur", "citizen");
 
-  public CitizenSignTaskToBpAuthValidator(ObjectMapper yamlObjectMapper,
+  public CitizenSignTaskToBpAuthValidator(YAMLMapper yamlObjectMapper,
       List<String> defaultRoles) {
     this.yamlObjectMapper = yamlObjectMapper;
     this.defaultRoles = List.copyOf(Objects.requireNonNullElse(defaultRoles, List.of()));

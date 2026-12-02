@@ -22,7 +22,6 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.HashSet;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,12 +32,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 @RequiredArgsConstructor
 @Slf4j
 public class BpAuthToBpmnRoleExistenceValidator implements RegulationValidator<RegulationFiles> {
 
-  private final ObjectMapper yamlObjectMapper;
+  private final YAMLMapper yamlJsonMapper;
   private final List<String> defaultRoles;
 
   @Override
@@ -85,13 +85,13 @@ public class BpAuthToBpmnRoleExistenceValidator implements RegulationValidator<R
 
   private BpAuthConfiguration getConfigsFromBpFile(File bpFile) throws IOException {
     BpAuthConfiguration configuration =
-        yamlObjectMapper.readValue(bpFile, BpAuthConfiguration.class);
+        yamlJsonMapper.readValue(bpFile, BpAuthConfiguration.class);
     configuration.setRegulationFile(bpFile);
     return configuration;
   }
 
   private Set<String> getExistingRolesInBpFile(File bpFile) throws IOException {
-    return yamlObjectMapper.readValue(bpFile, BpRoleConfiguration.class)
+    return yamlJsonMapper.readValue(bpFile, BpRoleConfiguration.class)
         .getRoles().stream().map(BpRoleConfiguration.Role::getName).collect(Collectors.toSet());
   }
 

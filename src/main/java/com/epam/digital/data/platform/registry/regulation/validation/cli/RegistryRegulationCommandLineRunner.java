@@ -106,8 +106,7 @@ public class RegistryRegulationCommandLineRunner implements CommandLineRunner {
   }
 
   private void handleCommandLineParseException(ParseException e) {
-    log.error("Parsing failure" + (e.getMessage() != null ? ": " + e.getMessage() : "")
-        + ". Find help below:");
+    log.error("Parsing failure. Find help below:", e);
 
     this.commandLineArgsParser.printHelp();
     this.systemExit.systemError();

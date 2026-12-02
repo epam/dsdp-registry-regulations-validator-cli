@@ -20,25 +20,24 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion.VersionFlag;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 import java.io.File;
-import java.io.IOException;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import lombok.SneakyThrows;
 import org.springframework.core.io.ResourceLoader;
+import tools.jackson.databind.ObjectMapper;
 
 public class JsonSchemaFileValidator implements RegulationValidator<File> {
 
-  private static final VersionFlag JSON_SCHEMA_VERSION = VersionFlag.V4;
+  private static final SpecificationVersion JSON_SCHEMA_VERSION = SpecificationVersion.DRAFT_4;
 
-  private final JsonSchema schema;
+  private final Schema schema;
   private final ObjectMapper fileObjectMapper;
 
   public JsonSchemaFileValidator(String jsonSchemaLocation, ResourceLoader resourceLoader, ObjectMapper fileObjectMapper) {
@@ -51,7 +50,7 @@ public class JsonSchemaFileValidator implements RegulationValidator<File> {
     try {
       var jsonNode = fileObjectMapper.readTree(regulationFile);
       return validateSchema(regulationFile, jsonNode, validationContext.getRegulationFileType());
-    } catch (IOException ex) {
+    } catch (JacksonException ex) {
       return Collections.singleton(
           ValidationError.of(validationContext.getRegulationFileType(), regulationFile, "File processing failure", ex)
       );
@@ -68,12 +67,9 @@ public class JsonSchemaFileValidator implements RegulationValidator<File> {
   }
 
   @SneakyThrows
-  private JsonSchema loadSchema(String jsonSchemaLocation, ResourceLoader resourceLoader) {
+  private Schema loadSchema(String jsonSchemaLocation, ResourceLoader resourceLoader) {
     var resource = resourceLoader.getResource(jsonSchemaLocation);
-    var factory = JsonSchemaFactory
-        .builder(JsonSchemaFactory.getInstance(JSON_SCHEMA_VERSION))
-        .objectMapper(new JsonMapper())
-        .build();
-    return factory.getSchema(resource.getInputStream());
+    var registry = SchemaRegistry.withDefaultDialect(JSON_SCHEMA_VERSION);
+    return registry.getSchema(resource.getInputStream());
   }
 }

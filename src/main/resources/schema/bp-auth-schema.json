@@ -10,7 +10,8 @@
           "enum": [
             "officer",
             "citizen",
-            "external-system"
+            "external-system",
+            "mygov-biz"
           ]
         },
         "process_definitions": {

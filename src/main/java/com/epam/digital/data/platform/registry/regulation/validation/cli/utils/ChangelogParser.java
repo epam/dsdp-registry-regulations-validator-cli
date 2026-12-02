@@ -25,16 +25,27 @@ import liquibase.parser.ChangeLogParserFactory;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.CompositeResourceAccessor;
 import liquibase.resource.FileSystemResourceAccessor;
+import liquibase.resource.ResourceAccessor;
 
 import java.io.File;
+import java.util.ArrayList;
 
 public final class ChangelogParser {
 
   public static DatabaseChangeLog parseChangeLog(File changeLogFile) throws LiquibaseException {
-    var fileOpener =
-        new CompositeResourceAccessor(
-            new FileSystemResourceAccessor(changeLogFile.getParentFile()),
-            new ClassLoaderResourceAccessor(ChangelogParser.class.getClassLoader()));
+    // The main changelog's own <include file="..."> paths are written relative to the
+    // regulation root (e.g. "data-model/createTables.xml"), not relative to the changelog's
+    // own directory, so both directories must be on the search path.
+    var changeLogDir = changeLogFile.getAbsoluteFile().getParentFile();
+    var regulationRoot = changeLogDir.getParentFile();
+
+    var accessors = new ArrayList<ResourceAccessor>();
+    accessors.add(new FileSystemResourceAccessor(changeLogDir));
+    if (regulationRoot != null) {
+      accessors.add(new FileSystemResourceAccessor(regulationRoot));
+    }
+    accessors.add(new ClassLoaderResourceAccessor(ChangelogParser.class.getClassLoader()));
+    var fileOpener = new CompositeResourceAccessor(accessors.toArray(new ResourceAccessor[0]));
 
     String changeLogFileName = changeLogFile.getName();
     ChangeLogParser parser = ChangeLogParserFactory.getInstance()

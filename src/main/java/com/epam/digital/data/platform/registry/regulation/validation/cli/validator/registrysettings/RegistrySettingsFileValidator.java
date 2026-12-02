@@ -19,8 +19,8 @@ package com.epam.digital.data.platform.registry.regulation.validation.cli.valida
 import com.epam.digital.data.platform.registry.regulation.validation.cli.model.RegulationFileType;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.json.JsonSchemaFileValidator;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.io.File;
 import java.util.Collections;
 import java.util.Objects;
@@ -34,7 +34,7 @@ public class RegistrySettingsFileValidator extends JsonSchemaFileValidator {
 
   public RegistrySettingsFileValidator(String jsonSchemaLocation,
       ResourceLoader resourceLoader,
-      ObjectMapper fileObjectMapper) {
+      YAMLMapper fileObjectMapper) {
     super(jsonSchemaLocation, resourceLoader, fileObjectMapper);
   }
 

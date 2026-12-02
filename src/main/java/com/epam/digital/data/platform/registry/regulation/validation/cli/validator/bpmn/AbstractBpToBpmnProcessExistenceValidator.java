@@ -34,6 +34,7 @@ public abstract class AbstractBpToBpmnProcessExistenceValidator implements Regul
     for (File bpFile : bpFiles) {
       try {
         Set<String> bpFileProcessDefinitionsIds = getDefinitionsIdsFromBpFile(bpFile);
+        bpFileProcessDefinitionsIds.remove("*");
         bpFileProcessDefinitionsIds.removeAll(existingBpmnProcessIds);
         if (!bpFileProcessDefinitionsIds.isEmpty()) {
           errors.add(ValidationError.of(context.getRegulationFileType(),

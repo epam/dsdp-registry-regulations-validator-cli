@@ -22,8 +22,8 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.model.R
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Streams;
 import liquibase.change.Change;
@@ -51,7 +51,7 @@ import static com.epam.digital.data.platform.registry.regulation.validation.cli.
 public class FormToSearchConditionExistenceValidator implements
     RegulationValidator<RegulationFiles> {
 
-  private final ObjectMapper fileObjectMapper;
+  private final JsonMapper fileJsonMapper;
 
   @Override
   public Set<ValidationError> validate(RegulationFiles regulation, ValidationContext context) {
@@ -88,7 +88,7 @@ public class FormToSearchConditionExistenceValidator implements
 
   private void validateDataUrl(File regulationFile, ValidationContext context,
       Map<String, Change> searchConditions, Set<ValidationError> errors) throws IOException {
-    var form = fileObjectMapper.readTree(regulationFile);
+    var form = fileJsonMapper.readTree(regulationFile);
     var urls = getDataUrlsFromForm(form);
     var validator = new UrlValidator();
     for (var url : urls) {
@@ -118,11 +118,12 @@ public class FormToSearchConditionExistenceValidator implements
     if (Objects.isNull(components)) {
       return List.of();
     }
-    return Streams.stream(components.elements())
+
+    return Streams.stream(components.values().iterator())
         .filter(component -> "selectLatest".equals(component.get("type").asText()))
         .map(component -> component.findValue("url"))
         .filter(url -> Objects.nonNull(url) && !url.asText().isBlank())
-        .map(JsonNode::asText)
+        .map(node -> node.asText())
         .collect(Collectors.toList());
   }
 

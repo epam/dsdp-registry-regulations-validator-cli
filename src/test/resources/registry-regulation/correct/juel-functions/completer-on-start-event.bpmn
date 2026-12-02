@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="completer-on-start-event" name="completer-on-start-event" isExecutable="true">
+    <bpmn:startEvent id="add" name="Start" camunda:formKey="start-form" camunda:initiator="initiator">
+      <bpmn:outgoing>Flow_0wuurr7</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0wuurr7" sourceRef="add" targetRef="Activity_07o50qp" />
+    <bpmn:sequenceFlow id="Flow_1cvqmum" sourceRef="Activity_07o50qp" targetRef="Event_0umk1j4" />
+    <bpmn:serviceTask id="Activity_07o50qp" name="Service task" camunda:delegateExpression="${someDelegate}">
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="x_access_token">${completer('add').accessToken}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0wuurr7</bpmn:incoming>
+      <bpmn:outgoing>Flow_1cvqmum</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_0umk1j4">
+      <bpmn:incoming>Flow_1cvqmum</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

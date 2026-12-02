@@ -25,7 +25,7 @@ import com.epam.digital.data.platform.registry.regulation.validation.cli.validat
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.RegulationValidator;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationContext;
 import com.epam.digital.data.platform.registry.regulation.validation.cli.validator.ValidationError;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -35,10 +35,10 @@ import java.util.Set;
 
 public class DatafactorySettingsYamlRulesValidator implements RegulationValidator<File> {
     private final RuleBook<Set<ValidationError>> settingsYamlRuleBook;
-    private final ObjectMapper yamlObjectMapper;
+    private final YAMLMapper yamlJsonMapper;
 
-    public DatafactorySettingsYamlRulesValidator(ObjectMapper yamlObjectMapper, RuleBook<Set<ValidationError>> settingsYamlRuleBook) {
-        this.yamlObjectMapper = yamlObjectMapper;
+    public DatafactorySettingsYamlRulesValidator(YAMLMapper yamlJsonMapper, RuleBook<Set<ValidationError>> settingsYamlRuleBook) {
+        this.yamlJsonMapper = yamlJsonMapper;
         this.settingsYamlRuleBook = settingsYamlRuleBook;
     }
 
@@ -65,6 +65,6 @@ public class DatafactorySettingsYamlRulesValidator implements RegulationValidato
     }
 
     private DatafactorySettingsYaml readSettingsYaml(File regulationFile) throws IOException {
-        return yamlObjectMapper.readValue(new FileInputStream(regulationFile), DatafactorySettingsYaml.class);
+        return yamlJsonMapper.readValue(new FileInputStream(regulationFile), DatafactorySettingsYaml.class);
     }
 }
